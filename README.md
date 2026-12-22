@@ -19,10 +19,10 @@ Microsoft Edge が強制的に有効化する Web ページ角丸スタイルを
 - `edge://flags` 中没有对应的开关条目（`edge-force-no-rounded-corner-and-margin` 未在正式版注册，写入 `Local State` 会被启动时清除）
 - 设置页面没有开关；直接把相关设置项（`browser.show_edge_frames_as_rounded`、`phoenix.rounded_frame_enabled`）写为 `false` 也会被服务端实验覆盖，不生效
 
-经实测，唯一可靠的手段是**命令行特性开关**，其优先级高于服务端推送：
+经实测，唯一可靠的手段是**命令行特性开关**，其优先级高于服务端推送。Edge 159 起微软移除了 `msForceNoRoundedCornerAndMargin`，圆角改由 `msPhoenixShowContainersInEdge` 控制，因此 v2.1 追加禁用该特性（旧参数保留以兼容旧版 Edge，不认识的特性名会被忽略）：
 
 ```
---enable-features=msForceNoRoundedCornerAndMargin --disable-features=msVisualRejuvRounding
+--enable-features=msForceNoRoundedCornerAndMargin --disable-features=msVisualRejuvRounding,msPhoenixShowContainersInEdge
 ```
 
 ### 脚本做了什么
@@ -81,7 +81,7 @@ python tools\edge_corner_check.py
 
 - Edge 大版本更新可能重写快捷方式和协议注册。若圆角复活，重新运行脚本即可（脚本幂等，可重复执行；v2 还能识别并自动更新旧版本注入的过期参数）
 - 协议命令、公共目录和组策略的修改需要管理员权限，其余条目普通权限即可
-- 实测环境：Edge 149.0.4022.98 / Windows 10 19045（2026-07）。若微软将来更改内部特性名，脚本可能需要更新
+- 实测环境：Edge 149.0.4022.98（2026-07）、Edge 159.0.4402.72（2026-12）/ Windows 10 19045。若微软将来更改内部特性名，脚本可能需要更新
 
 ---
 
@@ -94,10 +94,10 @@ Edge 149 前後から、Microsoft は**サーバー側の実験配信**（Contro
 - `edge://flags` に対応する項目が存在しない（`edge-force-no-rounded-corner-and-margin` は安定版に登録されておらず、`Local State` に書き込んでも起動時に削除される）
 - 設定画面にスイッチがなく、関連設定（`browser.show_edge_frames_as_rounded`、`phoenix.rounded_frame_enabled`）を `false` にしてもサーバー側実験に上書きされて効かない
 
-検証の結果、確実に効く唯一の手段は、サーバー側配信より優先される**コマンドライン機能フラグ**です。
+検証の結果、確実に効く唯一の手段は、サーバー側配信より優先される**コマンドライン機能フラグ**です。Edge 159 以降 `msForceNoRoundedCornerAndMargin` は削除され、角丸は `msPhoenixShowContainersInEdge` で制御されるため、v2.1 ではこれも無効化します（旧フラグは旧バージョン互換のため残しています。未知の機能名は無視されます）。
 
 ```
---enable-features=msForceNoRoundedCornerAndMargin --disable-features=msVisualRejuvRounding
+--enable-features=msForceNoRoundedCornerAndMargin --disable-features=msVisualRejuvRounding,msPhoenixShowContainersInEdge
 ```
 
 ### スクリプトの動作
@@ -146,7 +146,7 @@ python tools\edge_corner_check.py
 
 - Edge の大型アップデートでショートカットやプロトコル登録が書き換えられることがあります。角丸が復活した場合はスクリプトを再実行してください（冪等なので何度でも実行できます。v2 は旧バージョンが注入した古いフラグも検出して自動更新します）
 - プロトコルコマンド、共通ディレクトリ、グループポリシーの変更には管理者権限が必要です
-- 検証環境: Edge 149.0.4022.98 / Windows 10 19045（2026-07）。Microsoft が内部機能名を変更した場合、スクリプトの更新が必要になる可能性があります
+- 検証環境: Edge 149.0.4022.98（2026-07）、Edge 159.0.4402.72（2026-12）/ Windows 10 19045。Microsoft が内部機能名を変更した場合、スクリプトの更新が必要になる可能性があります
 
 ---
 
@@ -159,10 +159,10 @@ Starting around Edge 149, Microsoft force-enables a "rounded web-content corners
 - There is no corresponding entry in `edge://flags` (`edge-force-no-rounded-corner-and-margin` is not registered in stable builds; writing it into `Local State` gets pruned on startup)
 - There is no settings toggle, and setting the related preferences (`browser.show_edge_frames_as_rounded`, `phoenix.rounded_frame_enabled`) to `false` is overridden by the server-side experiment
 
-In practice, the only reliable lever is the **command-line feature switches**, which take precedence over server-side rollouts:
+In practice, the only reliable lever is the **command-line feature switches**, which take precedence over server-side rollouts. Edge 159 removed `msForceNoRoundedCornerAndMargin` and the corners are now controlled by `msPhoenixShowContainersInEdge`, so v2.1 disables that too (the old flag is kept for older Edge; unknown feature names are ignored):
 
 ```
---enable-features=msForceNoRoundedCornerAndMargin --disable-features=msVisualRejuvRounding
+--enable-features=msForceNoRoundedCornerAndMargin --disable-features=msVisualRejuvRounding,msPhoenixShowContainersInEdge
 ```
 
 ### What the script does
@@ -211,7 +211,7 @@ python tools\edge_corner_check.py
 
 - Major Edge updates may rewrite shortcuts and protocol registrations. If the rounded corners come back, just re-run the script (it is idempotent, and v2 also detects and refreshes stale flags injected by older versions)
 - Administrator rights are required for the protocol commands, machine-wide directories, and the group policy; the rest works with normal privileges
-- Tested on Edge 149.0.4022.98 / Windows 10 19045 (2026-07). If Microsoft renames the internal features in the future, the script may need updating
+- Tested on Edge 149.0.4022.98 (2026-07) and Edge 159.0.4402.72 (2026-12) / Windows 10 19045. If Microsoft renames the internal features in the future, the script may need updating
 
 ---
 

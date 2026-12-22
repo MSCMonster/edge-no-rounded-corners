@@ -2,8 +2,8 @@
 # One-click removal of Microsoft Edge's forced rounded corners on web content
 #
 # 原理: 以下命令行特性开关的优先级高于微软服务端实验推送, 脚本将其注入 Edge 的所有启动入口:
-#   --enable-features=msForceNoRoundedCornerAndMargin
-#   --disable-features=msVisualRejuvRounding
+#   --enable-features=msForceNoRoundedCornerAndMargin                      (Edge 158 及更早)
+#   --disable-features=msVisualRejuvRounding,msPhoenixShowContainersInEdge (Edge 159 起, 前者已被移除)
 # 但 Chromium 只认"第一个浏览器主进程"的命令行: 开机后若存在一个不带参数的 Edge 常驻进程
 # (startup boost 预启动 / Windows 登录后自动恢复的应用), 点击任何入口都只是让它开新窗口,
 # 注入的参数不会被读取; 且 startup boost 的自启动项由 Edge 自行管理, 注入的参数会在 Edge
@@ -18,7 +18,7 @@
 # 注意: 本文件必须以 UTF-8 with BOM 编码保存, 否则 Windows PowerShell 5.1 下中文会乱码
 param([switch]$Undo, [switch]$RestartEdge, [switch]$DisableRestartApps)
 
-$VERSION = '2.0.0'
+$VERSION = '2.1.0'
 
 # 按系统界面语言选择输出文本, 兜底英语
 $lang = switch -Regex ([System.Globalization.CultureInfo]::CurrentUICulture.Name) {
@@ -61,14 +61,14 @@ $T = (@{
 
 "edge_no_rounded_corner.ps1 v$VERSION"
 
-$flags  = '--enable-features=msForceNoRoundedCornerAndMargin --disable-features=msVisualRejuvRounding'
+$flags  = '--enable-features=msForceNoRoundedCornerAndMargin --disable-features=msVisualRejuvRounding,msPhoenixShowContainersInEdge'
 $marker = 'msForceNoRoundedCornerAndMargin'
 
 # 移除本脚本历史上注入过的所有参数变体; 旧版 disable 参数与当前不同, 仅凭 marker 判断会漏更新
 function Remove-OurFlags([string]$v) {
     if (-not $v) { return '' }
     $v = $v -replace '\s*--enable-features=msForceNoRoundedCornerAndMargin\b', ''
-    $v = $v -replace '\s*--disable-features=(msVisualRejuvRounding|msOmniboxFocusRingRoundEmphasize)\b', ''
+    $v = $v -replace '\s*--disable-features=(msVisualRejuvRounding(,msPhoenixShowContainersInEdge)?|msOmniboxFocusRingRoundEmphasize)\b', ''
     return $v.Trim()
 }
 
